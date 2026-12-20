@@ -29,5 +29,4 @@ pyinstaller --onefile --windowed --name Focusing --icon assets/icon.ico --add-da
 
 ## 利用規約・プライバシーポリシー
 
-- サービス利用規約: https://muse.ai/s/focusing-li-yong-gui-yue-cq6xvjzn1fnc/kpGW3_IxYBjd1sG0p7Pr_cwNFl6R6pa46hcLhPNmuf0#terms
-- プライバシーポリシー: https://muse.ai/s/focusing-puraibasiporisi-xnxd6xvjxaxmxlxvzxb/ycGQQ9CONHR7CjJ91O9rL4LrjQd7dZJTYOpPJF4QKHI#privacy
+- サービス利用規約・プライバシーポリシー: https://muse.ai/s/focusing-li-yong-gui-yue-cq6xvjzn1fnc/kpGW3_IxYBjd1sG0p7Pr_cwNFl6R6pa46hcLhPNmuf0#terms
