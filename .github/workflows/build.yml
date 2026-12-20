@@ -23,12 +23,12 @@ jobs:
         shell: pwsh
         run: |
           python assets/make_icon.py
-          [IO.File]::WriteAllBytes("switch.mp3", [Convert]::FromBase64String((Get-Content switch.mp3.b64 -Raw)))
+          python assets/make_sound.py
       - name: Build Focusing.exe
         run: >
           pyinstaller --onefile --windowed --name Focusing
           --icon assets/icon.ico
-          --add-data "switch.mp3;."
+          --add-data "switch.wav;." --version-file version_info.txt
           focusing.py
       - name: Self-sign Focusing.exe
         shell: pwsh
