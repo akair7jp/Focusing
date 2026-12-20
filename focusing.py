@@ -370,6 +370,75 @@ def parse_minutes(text) -> float | None:
     return minutes * 60
 
 
+def kill_leftover_game_time_helpers():
+    """前回の待機プロセスだけを止める (Windows のみ)。
+
+    本体も待機プロセスも Focusing.exe という名前のため、名前だけで
+    taskkill すると本体まで終了してしまう。自分の PID と本体の実行
+    ファイルそのものは除外し、待機プロセスの置き場所 (%APPDATA%\\Focusing
+    またはアプリフォルダ) にある Focusing.exe と、旧名 StudyGameTime.exe
+    だけを対象にする。
+    """
+    if not sys.platform.startswith("win"):
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD),
+            ("th32DefaultHeapID", ctypes.c_size_t),
+            ("th32ModuleID", wintypes.DWORD),
+            ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD),
+            ("pcPriClassBase", wintypes.LONG),
+            ("dwFlags", wintypes.DWORD),
+            ("szExeFile", wintypes.WCHAR * 260),
+        ]
+
+    kernel32 = ctypes.windll.kernel32
+    snapshot = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)  # TH32CS_SNAPPROCESS
+    if snapshot == -1:
+        return
+    own_pid = os.getpid()
+    own_exe = os.path.normcase(os.path.abspath(sys.executable))
+    helper_dirs = {os.path.normcase(os.path.abspath(d)) for d in (DATA_DIR, APP_DIR)}
+    try:
+        entry = PROCESSENTRY32W()
+        entry.dwSize = ctypes.sizeof(entry)
+        ok = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
+        while ok:
+            pid = entry.th32ProcessID
+            name = entry.szExeFile
+            if pid != own_pid and name.lower() in ("focusing.exe", "studygametime.exe"):
+                # PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION
+                handle = kernel32.OpenProcess(0x0001 | 0x1000, False, pid)
+                if handle:
+                    try:
+                        buf = ctypes.create_unicode_buffer(32768)
+                        size = wintypes.DWORD(len(buf))
+                        path = ""
+                        if kernel32.QueryFullProcessImageNameW(
+                                handle, 0, buf, ctypes.byref(size)):
+                            path = buf.value
+                        norm = os.path.normcase(os.path.abspath(path)) if path else ""
+                        is_helper = (
+                            name.lower() == "studygametime.exe"
+                            or (norm and norm != own_exe
+                                and os.path.dirname(norm) in helper_dirs)
+                        )
+                        if is_helper:
+                            kernel32.TerminateProcess(handle, 0)
+                    finally:
+                        kernel32.CloseHandle(handle)
+            entry.dwSize = ctypes.sizeof(entry)
+            ok = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+    finally:
+        kernel32.CloseHandle(snapshot)
+
+
 # ---------------------------------------------------------------- GUI
 def main():
     import tkinter as tk
@@ -1544,18 +1613,12 @@ def main():
                     except Exception:
                         pass
             app["game_time_proc"] = None
-            if sys.platform.startswith("win"):
-                # 前回の残りが起動したままだと未使用時にも表示されるため、確実に止める
-                try:
-                    for _image in ("Focusing.exe", "StudyGameTime.exe"):
-                        subprocess.run(
-                            ["taskkill", "/IM", _image, "/F"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                            timeout=5,
-                        )
-                except Exception:
-                    pass
+            # 前回の残りが起動したままだと未使用時にも表示されるため止める。
+            # 本体も Focusing.exe なので、名前だけの taskkill は使わない。
+            try:
+                kill_leftover_game_time_helpers()
+            except Exception:
+                pass
 
     def apply_state(target, auto=False, update_only=False):
         """状態を開始 / 切り替え / 文言だけ更新して Discord に反映する。"""
