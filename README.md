@@ -23,10 +23,32 @@ Discord のステータスに勉強・作業の状態と経過時間を表示す
 ローカルでビルドする場合:
 
 ```
-pip install pyinstaller
-pyinstaller --onefile --windowed --name Focusing --icon assets/icon.ico --add-data "switch.mp3;." focusing.py
+pip install pyinstaller pillow
+python assets/make_icon.py
+python assets/make_sound.py
+pyinstaller --onefile --windowed --name Focusing --icon assets/icon.ico --add-data "switch.wav;." --version-file version_info.txt focusing.py
 ```
+
+切替音は自作チャイム音（`assets/make_sound.py` で生成）が同梱されます。`Focusing.exe` と同じフォルダに `switch.mp3` を置くと、そちらが優先されます。
 
 ## 利用規約・プライバシーポリシー
 
-- サービス利用規約・プライバシーポリシー: https://muse.ai/s/focusing-li-yong-gui-yue-cq6xvjzn1fnc/kpGW3_IxYBjd1sG0p7Pr_cwNFl6R6pa46hcLhPNmuf0#terms
+- サービス利用規約: https://muse.ai/s/focusing-li-yong-gui-yue-cq6xvjzn1fnc/kpGW3_IxYBjd1sG0p7Pr_cwNFl6R6pa46hcLhPNmuf0#terms
+- プライバシーポリシー: https://muse.ai/s/focusing-puraibasiporisi-xnxd6xvjxaxmxlxvzxb/ycGQQ9CONHR7CjJ91O9rL4LrjQd7dZJTYOpPJF4QKHI#privacy
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [akair7jp](https://github.com/akair7jp)
+- Approvers: [akair7jp](https://github.com/akair7jp)
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Settings, history, and memos are stored only on the user's PC (`%APPDATA%\Focusing`). The only network communication is with the Discord desktop app running on the same PC (local IPC), as requested by the user.
+
+## アンインストール
+
+`Focusing.exe` を削除し、設定も消す場合は `%APPDATA%\Focusing` フォルダを削除してください。
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE) を参照）
