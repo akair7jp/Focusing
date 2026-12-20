@@ -30,11 +30,20 @@ jobs:
           --icon assets/icon.ico
           --add-data "switch.mp3;."
           focusing.py
+      - name: Self-sign Focusing.exe
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Focusing" -CertStoreLocation "Cert:\CurrentUser\My" -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(5)
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /sha1 $cert.Thumbprint /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist/Focusing.exe
+          Export-Certificate -Cert $cert -FilePath dist/Focusing.cer | Out-Null
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: Focusing-windows
-          path: dist/Focusing.exe
+          path: |
+            dist/Focusing.exe
+            dist/Focusing.cer
       - name: Publish release (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
