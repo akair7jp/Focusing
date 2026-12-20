@@ -1,0 +1,10 @@
+__pycache__/
+dist/
+build/
+*.spec
+config.json
+switch.mp3
+switch.wav
+*.cer
+assets/icon.ico
+assets/icon.png
