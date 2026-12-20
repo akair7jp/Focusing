@@ -34,6 +34,9 @@ import uuid
 
 APP_DIR = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
 
+# Discord アプリ「Focusing」の Application ID (公開識別子。利用者の入力は不要)
+EMBEDDED_CLIENT_ID = "1583146808798871704"
+
 
 def _data_dir():
     """設定・履歴の保存先。Windows では %APPDATA%\Focusing に固定し、
@@ -825,13 +828,10 @@ def main():
         row=2, column=0, sticky="w", pady=(0, 6))
 
     # --- Application ID (折りたたみ可能。画面共有時に隠せる) ---
-    client_id_var = tk.StringVar(value=cfg.get("client_id", ""))
+    client_id_var = tk.StringVar(value=EMBEDDED_CLIENT_ID)
     id_collapsed = {"value": True}  # 起動時は常に折りたたむ
     id_frame = ttk.Frame(frm)
     id_frame.columnconfigure(0, weight=1)
-    ttk.Label(id_frame, text="Discord Application ID (Client ID)").grid(row=0, column=0, sticky="w")
-    client_id_entry = ttk.Entry(id_frame, textvariable=client_id_var)
-    client_id_entry.grid(row=1, column=0, sticky="ew", pady=(2, 8))
 
     # --- 現在の日時 (秒単位) ---
     now_var = tk.StringVar(value="")
@@ -1006,11 +1006,9 @@ def main():
     ).grid(row=22, column=0, sticky="w")
     bottom_btns = ttk.Frame(frm)
     bottom_btns.grid(row=24, column=0, sticky="w", pady=(8, 0))
-    id_toggle_btn = ttk.Button(bottom_btns)
-    id_toggle_btn.pack(side="left")
     reset_collapsed = {"value": True}  # 起動時は常に折りたたむ
     reset_toggle_btn = ttk.Button(bottom_btns)
-    reset_toggle_btn.pack(side="left", padx=(6, 0))
+    reset_toggle_btn.pack(side="left")
     color_btn = ttk.Button(bottom_btns, text="メインカラーを変更")
     color_btn.pack(side="left", padx=(6, 0))
     reset_hour_frame = ttk.Frame(frm)
@@ -1312,12 +1310,6 @@ def main():
         else:
             cycle_frame.grid(row=15, column=0, sticky="ew", pady=(0, 4))
             cycle_toggle_btn.configure(text="▼ サイクル")
-        if id_collapsed["value"]:
-            id_frame.grid_remove()
-            id_toggle_btn.configure(text="▶ Application ID")
-        else:
-            id_frame.grid(row=25, column=0, sticky="ew", pady=(8, 0))
-            id_toggle_btn.configure(text="▼ Application ID")
         if history_collapsed["value"]:
             history_frame.grid_remove()
             history_toggle_btn.configure(text="▶ 履歴")
@@ -1344,25 +1336,6 @@ def main():
         total = max(1, frm.winfo_height())
         target = max(0.0, min(1.0, (widget.winfo_y() - 8) / total))
         canvas.yview_moveto(target)
-
-    def toggle_id():
-        if id_collapsed["value"]:
-            # 開く: 今の位置を覚えて、入力欄まで自動スクロールする
-            id_scroll_restore["value"] = canvas.yview()[0]
-            id_collapsed["value"] = False
-            apply_collapsibles()
-            fit_window()
-            scroll_to_widget(id_frame)
-            client_id_entry.focus_set()
-        else:
-            # 閉じる: 開く前の位置まで自動で戻る
-            id_collapsed["value"] = True
-            apply_collapsibles()
-            fit_window()
-            if id_scroll_restore["value"] is not None:
-                canvas.yview_moveto(id_scroll_restore["value"])
-                id_scroll_restore["value"] = None
-        save_all(snapshot=app["running"])
 
     reset_scroll_restore = {"value": None}
 
@@ -1391,18 +1364,7 @@ def main():
         return toggle
 
     def validate_id():
-        client_id = client_id_var.get().strip()
-        if client_id.isdigit() and 17 <= len(client_id) <= 20:
-            return client_id
-        if id_collapsed["value"]:
-            toggle_id()
-        messagebox.showerror(
-            "入力エラー",
-            "Application ID は数字のみで入力してください。\n"
-            "Discord Developer Portal で作ったアプリの「Application ID」です。\n"
-            "作り方は README を見てください。",
-        )
-        return None
+        return EMBEDDED_CLIENT_ID
 
     # --- 履歴の編集・削除を合計時間へ反映する ---
     def entry_contribution(entry):
@@ -2131,7 +2093,6 @@ def main():
     for m, btn in mode_btns.items():
         btn.configure(command=lambda mm=m: switch_mode(mm))
     keep_mode_var.trace_add("write", lambda *_: save_all(snapshot=app["running"]))
-    id_toggle_btn.configure(command=toggle_id)
     cycle_toggle_btn.configure(command=make_toggle(cycle_collapsed))
     history_toggle_btn.configure(command=make_toggle(history_collapsed))
     reset_toggle_btn.configure(command=toggle_reset)
