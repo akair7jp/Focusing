@@ -7,8 +7,7 @@ Discord のステータスに勉強・作業の状態と経過時間を表示す
 
 1. [Releases](../../releases) から `Focusing.exe` をダウンロードして起動します（Python 不要）。
 2. Discord デスクトップアプリを起動し、設定 → アクティビティのプライバシーで共有をオンにします。
-3. [Discord Developer Portal](https://discord.com/developers/applications) でアプリケーションを作成し、その Application ID を Focusing の「Application ID」欄に入力します。
-4. 内容・詳細を入れて「開始」を押すと、Discord に「内容-詳細」と経過時間が表示されます。
+3. 内容・詳細を入れて「開始」を押すと、Discord に「内容-詳細」と経過時間が表示されます。
 
 設定・履歴・メモは `%APPDATA%\Focusing\config.json` に保存され、バージョンアップしても引き継がれます。
 
@@ -28,8 +27,6 @@ python assets/make_icon.py
 python assets/make_sound.py
 pyinstaller --onefile --windowed --name Focusing --icon assets/icon.ico --add-data "switch.wav;." --version-file version_info.txt focusing.py
 ```
-
-切替音は自作チャイム音（`assets/make_sound.py` で生成）が同梱されます。`Focusing.exe` と同じフォルダに `switch.mp3` を置くと、そちらが優先されます。
 
 ## 利用規約・プライバシーポリシー
 
