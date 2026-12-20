@@ -1,0 +1,15 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
+  kids=[
+    StringFileInfo([StringTable("040904B0", [
+      StringStruct("CompanyName", "akair7jp"),
+      StringStruct("FileDescription", "Focusing"),
+      StringStruct("FileVersion", "1.0.0"),
+      StringStruct("InternalName", "Focusing"),
+      StringStruct("OriginalFilename", "Focusing.exe"),
+      StringStruct("ProductName", "Focusing"),
+      StringStruct("ProductVersion", "1.0.0"),
+    ])]),
+    VarFileInfo([VarStruct("Translation", [1033, 1200])]),
+  ],
+)
