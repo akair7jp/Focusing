@@ -1477,8 +1477,9 @@ def main():
 
     def play_switch_sound():
         """切替音: 同じフォルダの switch.mp3 を鳴らす (無ければベル)。"""
-        candidates = [os.path.join(APP_DIR, "switch.mp3")]
+        candidates = [os.path.join(APP_DIR, "switch.mp3"), os.path.join(APP_DIR, "switch.wav")]
         if getattr(sys, "_MEIPASS", None):
+            candidates.append(os.path.join(sys._MEIPASS, "switch.wav"))
             candidates.append(os.path.join(sys._MEIPASS, "switch.mp3"))
         path = next((c for c in candidates if os.path.exists(c)), candidates[0])
         if os.path.exists(path) and sys.platform.startswith("win"):
